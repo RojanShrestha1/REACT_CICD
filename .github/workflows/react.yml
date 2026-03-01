@@ -1,0 +1,39 @@
+name: "React CI/CD Pipeline"
+
+# Control when the workflow will run
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+jobs:
+  build:
+    # Use 'macos-latest' for Apple infrastructure 
+    # Use 'ubuntu-latest' if you want to save on CI minutes
+    runs-on: macos-latest
+
+    steps:
+      - name: "Checkout code"
+        uses: actions/checkout@v4
+
+      - name: "Set up Node.js"
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20" # Using Node 20 (LTS) for better Mac compatibility
+          cache: 'npm'       # Caches dependencies to make builds faster
+
+      - name: "Install dependencies"
+        # 'npm ci' is preferred in CI over 'npm install' 
+        # as it uses your package-lock.json strictly
+        run: npm ci
+
+      - name: "Run tests"
+        run: npm test -- --watchAll=false # Ensures tests don't hang in CI mode
+
+      - name: "Build application"
+        run: npm run build
+        env:
+          CI: true # Treats warnings as errors to ensure build quality
